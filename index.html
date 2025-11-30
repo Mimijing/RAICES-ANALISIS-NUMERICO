@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Métodos Numéricos para Raíces</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Math.js para evaluar funciones -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjs@11/lib/browser/math.js"></script>
+
+  <style>
+    body {
+      background: #f5f7fb;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+      color: white;
+      padding: 3rem 0;
+      margin-bottom: 2rem;
+    }
+    .hero h1 {
+      font-weight: 700;
+    }
+    .card-shadow {
+      border: none;
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+    .badge-method {
+      font-size: 0.8rem;
+    }
+    .table-sm td, .table-sm th {
+      padding: 0.25rem 0.5rem;
+    }
+    footer {
+      margin-top: 3rem;
+      padding: 1.5rem 0;
+      font-size: 0.9rem;
+      color: #6c757d;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">Raíces Numéricas</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#formulario">Calculadora</a></li>
+          <li class="nav-item"><a class="nav-link" href="#comparacion">Comparación</a></li>
+          <li class="nav-item"><a class="nav-link" href="#acerca">Acerca del proyecto</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-7">
+          <h1 class="mb-3">Métodos numéricos para la determinación de raíces</h1>
+          <p class="lead mb-4">
+            Explora y compara los métodos de Bisección, Newton-Raphson y Secante para encontrar raíces de ecuaciones
+            no lineales. Ingresa tu función o utiliza el ejemplo predefinido.
+          </p>
+          <p class="mb-0">
+            <span class="badge bg-light text-dark me-2">Bisección</span>
+            <span class="badge bg-light text-dark me-2">Newton-Raphson</span>
+            <span class="badge bg-light text-dark">Secante</span>
+          </p>
+        </div>
+        <div class="col-lg-5 text-lg-end mt-4 mt-lg-0">
+          <div class="card card-shadow bg-white text-dark">
+            <div class="card-body">
+              <h5 class="card-title mb-3">Ecuación de ejemplo</h5>
+              <p class="mb-2">
+                <code>f(x) = x^3 - exp(0.8*x) - 20</code>
+              </p>
+              <p class="small text-muted mb-0">
+                Esta es la ecuación del ejercicio: 
+                \(x^3 - e^{0.8x} = 20\). Puedes cambiarla libremente en el formulario.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMULARIO PRINCIPAL -->
+  <section id="formulario" class="mb-5">
+    <div class="container">
+      <div class="card card-shadow">
+        <div class="card-body">
+          <h4 class="card-title mb-3">Calculadora de raíces</h4>
+          <p class="text-muted mb-4">
+            Ingresa la función, selecciona el método numérico y ajusta los parámetros.
+            Por defecto se cargan los valores del ejercicio de ejemplo.
+          </p>
+
+          <form id="rootForm" class="row g-3">
+            <!-- Función -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">Función f(x)</label>
+              <input type="text" id="funcInput" class="form-control"
+                     value="x^3 - exp(0.8*x) - 20"
+                     placeholder="Ejemplo: x^3 - exp(0.8*x) - 20">
+              <div class="form-text">
+                Usa sintaxis de <code>math.js</code>: <code>x^2</code>, <code>exp(x)</code>, <code>sin(x)</code>, etc.
+              </div>
+            </div>
+
+            <!-- Método -->
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Método</label>
+              <select id="methodSelect" class="form-select">
+                <option value="biseccion">Bisección</option>
+                <option value="newton">Newton-Raphson</option>
+                <option value="secante">Secante</option>
+              </select>
+            </div>
+
+            <!-- Parámetros según método -->
+            <div class="col-md-4" id="paramA">
+              <label class="form-label fw-semibold" id="labelA">a (intervalo / x₀)</label>
+              <input type="number" step="any" id="inputA" class="form-control" value="2">
+            </div>
+            <div class="col-md-4" id="paramB">
+              <label class="form-label fw-semibold" id="labelB">b (intervalo / x₁)</label>
+              <input type="number" step="any" id="inputB" class="form-control" value="5">
+            </div>
+
+            <!-- Tolerancia e iteraciones -->
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Tolerancia</label>
+              <input type="number" id="tolInput" class="form-control" step="any" value="1e-6">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Iteraciones máximas</label>
+              <input type="number" id="nmaxInput" class="form-control" value="100">
+            </div>
+
+            <div class="col-md-4 d-flex align-items-end">
+              <button type="button" class="btn btn-primary w-100" id="runButton">
+                Ejecutar métodos
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTADO DEL MÉTODO SELECCIONADO -->
+  <section class="mb-5">
+    <div class="container">
+      <div class="row g-4">
+        <!-- Resumen método elegido -->
+        <div class="col-lg-4">
+          <div class="card card-shadow h-100">
+            <div class="card-body">
+              <h5 class="card-title mb-3">
+                Resultado del método seleccionado
+                <span id="badgeMethod" class="badge bg-secondary badge-method ms-2">–</span>
+              </h5>
+              <p class="mb-1"><strong>Raíz aproximada:</strong></p>
+              <p id="rootValue" class="fs-5 text-primary fw-bold">–</p>
+
+              <p class="mb-1"><strong>Iteraciones:</strong> <span id="iterValue">–</span></p>
+              <p class="mb-1"><strong>Último error aprox.:</strong> <span id="errorValue">–</span></p>
+
+              <hr>
+              <h6>Explicación</h6>
+              <p id="explanation" class="small text-muted mb-0">
+                Ejecuta un método para ver aquí una explicación breve del resultado.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de iteraciones -->
+        <div class="col-lg-8">
+          <div class="card card-shadow h-100">
+            <div class="card-body">
+              <h5 class="card-title mb-3">Corrida del método seleccionado</h5>
+              <div class="table-responsive" style="max-height: 320px; overflow-y:auto;">
+                <table class="table table-sm table-striped align-middle" id="iterationsTable">
+                  <thead class="table-light">
+                    <tr id="iterationsHeader">
+                      <!-- Encabezados dinámicos -->
+                    </tr>
+                  </thead>
+                  <tbody id="iterationsBody">
+                    <!-- Filas dinámicas -->
+                  </tbody>
+                </table>
+              </div>
+              <p class="small text-muted mt-2 mb-0">
+                La tabla muestra paso a paso cómo el método se aproxima a la raíz.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARACIÓN GLOBAL DE MÉTODOS -->
+  <section id="comparacion" class="mb-5">
+    <div class="container">
+      <div class="card card-shadow">
+        <div class="card-body">
+          <h4 class="card-title mb-3">Comparación de métodos</h4>
+          <p class="text-muted">
+            La siguiente tabla compara la eficiencia de los tres métodos utilizando la misma función y
+            los mismos parámetros numéricos (tolerancia e iteraciones máximas).
+          </p>
+
+          <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Método</th>
+                  <th>Raíz aproximada</th>
+                  <th>Iteraciones</th>
+                  <th>Último error aprox.</th>
+                  <th>Observaciones</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonBody">
+                <!-- Filas dinámicas -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACERCA DEL PROYECTO -->
+  <section id="acerca" class="mb-5">
+    <div class="container">
+      <div class="card card-shadow">
+        <div class="card-body">
+          <h4 class="card-title mb-3">Acerca del proyecto</h4>
+          <p class="mb-2">
+            Este proyecto fue desarrollado como parte del curso de Métodos Numéricos, con el objetivo
+            de implementar y comparar distintos algoritmos de búsqueda de raíces.
+          </p>
+          <ul class="mb-2">
+            <li><strong>Implementación en Excel:</strong> corrida detallada de cada método.</li>
+            <li><strong>Código en Python:</strong> implementación programática y análisis de eficiencia.</li>
+            <li><strong>Página web interactiva:</strong> interfaz para que el usuario pruebe los métodos con cualquier ecuación.</li>
+          </ul>
+          <p class="small text-muted mb-0">
+            La herramienta permite experimentar con diferentes funciones, intervalos y parámetros numéricos,
+            y visualizar el proceso de convergencia.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-light">
+    <div class="container text-center">
+      Proyecto de Métodos Numéricos &middot; ANAHI IZURIETA MORALES ·
+      <span class="text-muted">2025</span>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- LÓGICA JAVASCRIPT -->
+  <script>
+    // -------- Utilidades: construir f(x) a partir del texto --------
+    function buildFunction(expr) {
+      try {
+        const node = math.parse(expr);
+        const code = node.compile();
+        return function(x) {
+          return code.evaluate({x: x});
+        };
+      } catch (e) {
+        alert("Error al interpretar la función. Revisa la sintaxis.");
+        throw e;
+      }
+    }
+
+    // -------- Métodos numéricos en JS --------
+    function biseccion(f, a, b, tol, nmax) {
+      let fa = f(a);
+      let fb = f(b);
+      if (fa * fb > 0) {
+        throw new Error("En [a,b] no hay cambio de signo (f(a)*f(b) > 0).");
+      }
+      const tabla = [];
+      for (let n = 1; n <= nmax; n++) {
+        const c = (a + b) / 2;
+        const fc = f(c);
+        const error = Math.abs(b - a) / 2;
+        tabla.push({n, a, b, c, fc, error});
+        if (Math.abs(fc) < tol || error < tol) break;
+        if (fa * fc < 0) {
+          b = c;
+          fb = fc;
+        } else {
+          a = c;
+          fa = fc;
+        }
+      }
+      const raiz = tabla[tabla.length - 1].c;
+      const ultimoError = tabla[tabla.length - 1].error;
+      return {raiz, tabla, ultimoError};
+    }
+
+    function newton(f, df, x0, tol, nmax) {
+      const tabla = [];
+      let x = x0;
+      for (let n = 1; n <= nmax; n++) {
+        const fx = f(x);
+        const dfx = df(x);
+        if (dfx === 0) throw new Error("Derivada cero en Newton.");
+        const xNew = x - fx / dfx;
+        const error = Math.abs(xNew - x);
+        tabla.push({n, x, fx, dfx, xNew, error});
+        if (error < tol || Math.abs(fx) < tol) {
+          x = xNew;
+          break;
+        }
+        x = xNew;
+      }
+      const last = tabla[tabla.length - 1];
+      return {raiz: last.xNew, tabla, ultimoError: last.error};
+    }
+
+    function secante(f, x0, x1, tol, nmax) {
+      const tabla = [];
+      let a = x0, b = x1;
+      for (let n = 1; n <= nmax; n++) {
+        const f0 = f(a);
+        const f1 = f(b);
+        if (f1 - f0 === 0) throw new Error("Denominador cero en la secante.");
+        const x2 = b - f1 * (b - a) / (f1 - f0);
+        const error = Math.abs(x2 - b);
+        tabla.push({n, x0: a, x1: b, f0, f1, x2, error});
+        if (error < tol || Math.abs(f1) < tol) {
+          b = x2;
+          break;
+        }
+        a = b;
+        b = x2;
+      }
+      const last = tabla[tabla.length - 1];
+      return {raiz: last.x2, tabla, ultimoError: last.error};
+    }
+
+    // -------- Cambio de labels según método --------
+    const methodSelect = document.getElementById("methodSelect");
+    const labelA = document.getElementById("labelA");
+    const labelB = document.getElementById("labelB");
+    const inputA = document.getElementById("inputA");
+    const inputB = document.getElementById("inputB");
+
+    function updateLabels() {
+      const m = methodSelect.value;
+      if (m === "biseccion") {
+        labelA.textContent = "a (extremo izquierdo del intervalo)";
+        labelB.textContent = "b (extremo derecho del intervalo)";
+        inputA.value = 2;
+        inputB.value = 5;
+      } else if (m === "newton") {
+        labelA.textContent = "x₀ (valor inicial)";
+        labelB.textContent = "No usado (opcional)";
+        inputA.value = 3;
+        inputB.value = "";
+      } else if (m === "secante") {
+        labelA.textContent = "x₀ (primer valor)";
+        labelB.textContent = "x₁ (segundo valor)";
+        inputA.value = 2;
+        inputB.value = 5;
+      }
+    }
+    methodSelect.addEventListener("change", updateLabels);
+    updateLabels();
+
+    // -------- Mostrar tabla de iteraciones --------
+    function renderIterations(method, tabla) {
+      const header = document.getElementById("iterationsHeader");
+      const body = document.getElementById("iterationsBody");
+      header.innerHTML = "";
+      body.innerHTML = "";
+
+      if (method === "biseccion") {
+        header.innerHTML = `
+          <th>n</th><th>a</th><th>b</th><th>c</th><th>f(c)</th><th>Error</th>
+        `;
+        tabla.forEach(row => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${row.n}</td>
+            <td>${row.a.toFixed(6)}</td>
+            <td>${row.b.toFixed(6)}</td>
+            <td>${row.c.toFixed(6)}</td>
+            <td>${row.fc.toExponential(3)}</td>
+            <td>${row.error.toExponential(3)}</td>
+          `;
+          body.appendChild(tr);
+        });
+      } else if (method === "newton") {
+        header.innerHTML = `
+          <th>n</th><th>x_n</th><th>f(x_n)</th><th>f'(x_n)</th><th>x_{n+1}</th><th>Error</th>
+        `;
+        tabla.forEach(row => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${row.n}</td>
+            <td>${row.x.toFixed(6)}</td>
+            <td>${row.fx.toExponential(3)}</td>
+            <td>${row.dfx.toExponential(3)}</td>
+            <td>${row.xNew.toFixed(6)}</td>
+            <td>${row.error.toExponential(3)}</td>
+          `;
+          body.appendChild(tr);
+        });
+      } else if (method === "secante") {
+        header.innerHTML = `
+          <th>n</th><th>x_{n-1}</th><th>x_n</th><th>f(x_{n-1})</th><th>f(x_n)</th><th>x_{n+1}</th><th>Error</th>
+        `;
+        tabla.forEach(row => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${row.n}</td>
+            <td>${row.x0.toFixed(6)}</td>
+            <td>${row.x1.toFixed(6)}</td>
+            <td>${row.f0.toExponential(3)}</td>
+            <td>${row.f1.toExponential(3)}</td>
+            <td>${row.x2.toFixed(6)}</td>
+            <td>${row.error.toExponential(3)}</td>
+          `;
+          body.appendChild(tr);
+        });
+      }
+    }
+
+    // -------- Explicación del método --------
+    function getExplanation(method) {
+      if (method === "biseccion") {
+        return "El método de Bisección parte de un intervalo [a,b] donde la función cambia de signo y lo va subdividiendo a la mitad. " +
+               "Es muy robusto pero requiere más iteraciones que los otros métodos.";
+      } else if (method === "newton") {
+        return "El método de Newton-Raphson utiliza la derivada de la función para construir aproximaciones sucesivas. " +
+               "Cuando el valor inicial x₀ es bueno, converge muy rápido, pero puede fallar si la derivada es pequeña o si x₀ está lejos de la raíz.";
+      } else {
+        return "El método de la Secante es similar a Newton, pero aproxima la derivada mediante una recta secante entre dos puntos. " +
+               "No necesita derivada analítica y suele converger más rápido que Bisección, aunque puede ser menos estable.";
+      }
+    }
+
+    // -------- Comparación de métodos en tabla inferior --------
+    function renderComparison(results) {
+      const tbody = document.getElementById("comparisonBody");
+      tbody.innerHTML = "";
+
+      const comentarios = {
+        "Bisección": "Robusto, siempre converge si hay cambio de signo, pero es el más lento.",
+        "Newton-Raphson": "Muy rápido si el punto inicial es bueno, requiere derivada.",
+        "Secante": "No requiere derivada, suele ser intermedio entre Bisección y Newton."
+      };
+
+      for (const metodo of ["Bisección", "Newton-Raphson", "Secante"]) {
+        const r = results[metodo];
+        if (!r) continue;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${metodo}</td>
+          <td>${r.raiz.toFixed(8)}</td>
+          <td>${r.iteraciones}</td>
+          <td>${r.error.toExponential(3)}</td>
+          <td class="small">${comentarios[metodo]}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // -------- Evento principal: ejecutar métodos --------
+    document.getElementById("runButton").addEventListener("click", () => {
+      const expr = document.getElementById("funcInput").value.trim();
+      const method = methodSelect.value;
+      const tol = parseFloat(document.getElementById("tolInput").value);
+      const nmax = parseInt(document.getElementById("nmaxInput").value, 10);
+      const a = parseFloat(inputA.value);
+      const b = parseFloat(inputB.value);
+
+      if (!expr) {
+        alert("Ingresa una función f(x).");
+        return;
+      }
+
+      const f = buildFunction(expr);
+      const df = (x) => math.derivative(expr, 'x').compile().evaluate({x});
+
+      let resB, resN, resS;
+      try {
+        // Bisección: necesita intervalo
+        resB = biseccion(f, a, b, tol, nmax);
+      } catch (e) {
+        console.warn("Bisección:", e.message);
+      }
+      try {
+        // Newton: usa a como x0
+        resN = newton(f, df, a, tol, nmax);
+      } catch (e) {
+        console.warn("Newton:", e.message);
+      }
+      try {
+        // Secante: usa a y b
+        resS = secante(f, a, b, tol, nmax);
+      } catch (e) {
+        console.warn("Secante:", e.message);
+      }
+
+      // Mostrar resultado del método seleccionado
+      let chosen;
+      if (method === "biseccion" && resB) chosen = {nombre: "Bisección", ...resB};
+      else if (method === "newton" && resN) chosen = {nombre: "Newton-Raphson", ...resN};
+      else if (method === "secante" && resS) chosen = {nombre: "Secante", ...resS};
+      else {
+        alert("El método seleccionado no pudo ejecutarse con los parámetros dados. Revisa el intervalo o los valores iniciales.");
+        return;
+      }
+
+      document.getElementById("badgeMethod").textContent = chosen.nombre;
+      document.getElementById("rootValue").textContent = chosen.raiz.toFixed(10);
+      document.getElementById("iterValue").textContent = chosen.tabla.length;
+      document.getElementById("errorValue").textContent = chosen.ultimoError.toExponential(3);
+      document.getElementById("explanation").textContent = getExplanation(method);
+
+      renderIterations(method, chosen.tabla);
+
+      // Comparación global
+      const comparisonResults = {};
+      if (resB) comparisonResults["Bisección"] = {
+        raiz: resB.raiz,
+        iteraciones: resB.tabla.length,
+        error: resB.ultimoError
+      };
+      if (resN) comparisonResults["Newton-Raphson"] = {
+        raiz: resN.raiz,
+        iteraciones: resN.tabla.length,
+        error: resN.ultimoError
+      };
+      if (resS) comparisonResults["Secante"] = {
+        raiz: resS.raiz,
+        iteraciones: resS.tabla.length,
+        error: resS.ultimoError
+      };
+      renderComparison(comparisonResults);
+    });
+  </script>
+</body>
+</html>
